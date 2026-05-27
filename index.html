@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101820">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="AI Coach">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>AI Treningscoach</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      --bg: #101820;
+      --card: #1B2A34;
+      --card2: #243B4A;
+      --blue: #2E8BC0;
+      --green: #4FB286;
+      --text: #ffffff;
+      --muted: #BFD7EA;
+      --danger: #E45757;
+      --yellow: #FFD166;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #101820, #0b1218);
+      color: var(--text);
+      padding: env(safe-area-inset-top) 14px env(safe-area-inset-bottom);
+    }
+    header {
+      padding: 22px 4px 12px;
+      text-align: center;
+    }
+    h1 { margin: 0; font-size: 28px; }
+    .sub { color: var(--muted); margin-top: 5px; font-size: 15px; }
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 16px;
+      margin: 12px 0;
+      box-shadow: 0 8px 25px rgba(0,0,0,.25);
+    }
+    .hero {
+      background: linear-gradient(135deg, #1B2A34, #244B5F);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    h2 { margin: 0 0 10px; font-size: 20px; }
+    h3 { margin: 0 0 8px; font-size: 17px; }
+    p, li { line-height: 1.35; }
+    ul { padding-left: 20px; margin-bottom: 0; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 13px 10px;
+      color: white;
+      font-weight: 700;
+      font-size: 15px;
+      background: var(--blue);
+      cursor: pointer;
+    }
+    button.secondary { background: var(--card2); }
+    button.green { background: var(--green); }
+    button.danger { background: var(--danger); }
+    button.yellow { background: #8A6D1D; }
+    input, textarea, select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: #0c141b;
+      color: white;
+      font-size: 16px;
+      margin: 6px 0 12px;
+    }
+    label { color: var(--muted); font-size: 14px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat {
+      background: #0c141b;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat .num { font-size: 24px; font-weight: 800; }
+    .stat .lab { color: var(--muted); font-size: 13px; }
+    .entry {
+      border-left: 4px solid var(--blue);
+      padding: 10px 12px;
+      background: #0c141b;
+      border-radius: 12px;
+      margin: 8px 0;
+    }
+    .small { color: var(--muted); font-size: 13px; }
+    .tabs {
+      position: sticky;
+      bottom: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: rgba(16,24,32,.96);
+      padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+      backdrop-filter: blur(10px);
+    }
+    .tabs button { padding: 10px 4px; font-size: 13px; border-radius: 12px; background: #183143; }
+    .hidden { display: none; }
+    .badge {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(79,178,134,.18);
+      color: #9BE7C4;
+      font-size: 13px;
+      margin: 3px 4px 3px 0;
+    }
+    .warning { color: var(--yellow); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AI Treningscoach</h1>
+    <div class="sub">Kort, konkret og laget for din iPhone</div>
+  </header>
+
+  <main id="home" class="screen">
+    <section class="card hero">
+      <h2>Dagens forslag</h2>
+      <div id="todayWorkout"></div>
+      <div class="grid">
+        <button onclick="showScreen('log')">Logg økt</button>
+        <button class="green" onclick="newMotivation()">Dagens dytt</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>400 m / stafettmodus</h2>
+      <p><span class="badge">60 m rett fram</span><span class="badge">90° sving</span><span class="badge">310 m flyt</span></p>
+      <ul>
+        <li>Start kontrollert raskt. Ikke brenn alt i første 60 meter.</li>
+        <li>I svingen: korte steg, senk skuldrene, se ut av svingen.</li>
+        <li>Etter svingen: bygg fart gradvis og hold armene aktive.</li>
+        <li>Når pusten låser seg: pust hardt ut én gang og finn rytmen igjen.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Motivasjon</h2>
+      <p id="motivationText"></p>
+    </section>
+  </main>
+
+  <main id="log" class="screen hidden">
+    <section class="card">
+      <h2>Logg treningsøkt</h2>
+
+      <label>Øktype</label>
+      <select id="type">
+        <option>Rolig jogg/gange</option>
+        <option>400 m / stafett</option>
+        <option>Sprint-teknikk</option>
+        <option>Styrke hjemme</option>
+        <option>Restitusjon</option>
+        <option>Annet</option>
+      </select>
+
+      <div class="row">
+        <div>
+          <label>Varighet min</label>
+          <input id="minutes" type="number" value="30" min="0">
+        </div>
+        <div>
+          <label>Distanse km</label>
+          <input id="distance" type="number" step="0.1" placeholder="valgfritt">
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Intensitet 1–10</label>
+          <input id="intensity" type="number" value="5" min="1" max="10">
+        </div>
+        <div>
+          <label>Dagsform 1–10</label>
+          <input id="energy" type="number" value="6" min="1" max="10">
+        </div>
+      </div>
+
+      <label>Notat</label>
+      <textarea id="note" rows="3" placeholder="Hvordan gikk økta?"></textarea>
+
+      <button class="green" onclick="saveEntry()">Lagre økt</button>
+    </section>
+
+    <section class="card">
+      <h2>Siste økter</h2>
+      <div id="recentEntries"></div>
+      <button class="danger" onclick="deleteLast()">Slett siste økt</button>
+    </section>
+  </main>
+
+  <main id="stats" class="screen hidden">
+    <section class="card">
+      <h2>Statistikk</h2>
+      <div class="grid">
+        <div class="stat"><div class="num" id="statCount">0</div><div class="lab">økter</div></div>
+        <div class="stat"><div class="num" id="statMinutes">0</div><div class="lab">minutter</div></div>
+        <div class="stat"><div class="num" id="statIntensity">0</div><div class="lab">snitt intensitet</div></div>
+        <div class="stat"><div class="num" id="statEnergy">0</div><div class="lab">snitt dagsform</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Vurdering</h2>
+      <p id="coachFeedback"></p>
+    </section>
+  </main>
+
+  <main id="plan" class="screen hidden">
+    <section class="card">
+      <h2>Ukerytme</h2>
+      <ul>
+        <li><b>Mandag:</b> Sprint-teknikk, kort og kontrollert.</li>
+        <li><b>Tirsdag:</b> Rolig jogg eller rask gange.</li>
+        <li><b>Onsdag:</b> Stigningsløp og lett hurtighet.</li>
+        <li><b>Torsdag:</b> 400 m / stafettøkt.</li>
+        <li><b>Fredag:</b> Rolig dag. Ikke ødelegg helgen.</li>
+        <li><b>Lørdag:</b> Styrke hjemme eller kort intervall.</li>
+        <li><b>Søndag:</b> Restitusjon og lang rolig gåtur.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Øktbank</h2>
+      <h3>Stigningsløp</h3>
+      <p>6 × 60 meter. Start rolig, øk gradvis, avslutt raskt men avslappet.</p>
+      <h3>400 m-kontroll</h3>
+      <p>10 min oppvarming, 2 × 200 m, 1 × 300 m, rolig nedjogg.</p>
+      <h3>Hjemmestyrke</h3>
+      <p>3 × knebøy, utfall, tåhev og planke. Kort, men jevnt.</p>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button onclick="showScreen('home')">Hjem</button>
+    <button onclick="showScreen('log')">Logg</button>
+    <button onclick="showScreen('stats')">Stat</button>
+    <button onclick="showScreen('plan')">Plan</button>
+  </nav>
+
+<script>
+const KEY = "ai_treningscoach_log_v1";
+
+const workouts = {
+  0: ["Sprint-teknikk", ["8 min lett jogg", "3 x 20 sek høye kneløft", "6 x 60 m stigningsløp", "Fokus: avslappede skuldre"]],
+  1: ["Rolig dag", ["20–30 min rolig jogg eller rask gange", "Lett tøying", "Ikke jag fart"]],
+  2: ["Stigningsløp", ["10 min oppvarming", "6 x 60 m progressivt", "Rolig nedjogg"]],
+  3: ["400 m / stafett", ["10 min oppvarming", "2 x 200 m kontrollert", "1 x 300 m flyt", "Rolig nedjogg"]],
+  4: ["Rolig dag", ["25 min rolig", "Lett mobilitet", "Spar beina"]],
+  5: ["Styrke hjemme", ["3 x 10 knebøy", "3 x 8 utfall", "3 x 20 sek planke", "3 x 12 tåhev"]],
+  6: ["Restitusjon", ["30–45 min gåtur", "Lett mobilitet", "Ingen hard trening"]]
+};
+
+const motivations = [
+  "Kort økt slår perfekt plan som aldri skjer.",
+  "Gjør første lille ting nå. Ikke forhandle med sofaen.",
+  "Start rolig. Fullfør sterkt.",
+  "Ikke tenk deg i form. Tren deg i form.",
+  "En liten økt i dag gjør neste økt lettere.",
+  "Du trenger ikke være toppmotivert. Du trenger bare å begynne."
+];
+
+function getLog() {
+  return JSON.parse(localStorage.getItem(KEY) || "[]");
+}
+
+function setLog(log) {
+  localStorage.setItem(KEY, JSON.stringify(log));
+}
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+  refresh();
+}
+
+function renderToday() {
+  const day = new Date().getDay(); // 0 søndag
+  const normalized = day === 0 ? 6 : day - 1;
+  const [name, list] = workouts[normalized];
+  let html = `<h3>${name}</h3><ul>`;
+  list.forEach(x => html += `<li>${x}</li>`);
+  html += "</ul>";
+  document.getElementById("todayWorkout").innerHTML = html;
+}
+
+function newMotivation() {
+  const text = motivations[Math.floor(Math.random() * motivations.length)];
+  document.getElementById("motivationText").textContent = text;
+}
+
+function saveEntry() {
+  const entry = {
+    date: new Date().toISOString(),
+    type: document.getElementById("type").value,
+    minutes: Number(document.getElementById("minutes").value || 0),
+    distance: Number(document.getElementById("distance").value || 0),
+    intensity: Number(document.getElementById("intensity").value || 0),
+    energy: Number(document.getElementById("energy").value || 0),
+    note: document.getElementById("note").value.trim()
+  };
+
+  const log = getLog();
+  log.push(entry);
+  setLog(log);
+
+  document.getElementById("note").value = "";
+  refresh();
+  alert("Økt lagret. Bra jobbet!");
+}
+
+function formatDate(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString("no-NO", { day: "2-digit", month: "2-digit", year: "numeric" }) +
+    " " + d.toLocaleTimeString("no-NO", { hour: "2-digit", minute: "2-digit" });
+}
+
+function renderRecent() {
+  const log = getLog().slice().reverse();
+  const box = document.getElementById("recentEntries");
+  if (!log.length) {
+    box.innerHTML = `<p class="small">Ingen økter lagret ennå.</p>`;
+    return;
+  }
+  box.innerHTML = log.slice(0, 20).map(e => `
+    <div class="entry">
+      <b>${e.type}</b><br>
+      <span class="small">${formatDate(e.date)}</span><br>
+      ${e.minutes} min ${e.distance ? " · " + e.distance + " km" : ""}<br>
+      Intensitet ${e.intensity}/10 · Dagsform ${e.energy}/10
+      ${e.note ? `<br><span class="small">${escapeHtml(e.note)}</span>` : ""}
+    </div>
+  `).join("");
+}
+
+function renderStats() {
+  const log = getLog();
+  const count = log.length;
+  const minutes = log.reduce((s, e) => s + (Number(e.minutes) || 0), 0);
+  const intensity = avg(log.map(e => e.intensity));
+  const energy = avg(log.map(e => e.energy));
+
+  document.getElementById("statCount").textContent = count;
+  document.getElementById("statMinutes").textContent = minutes;
+  document.getElementById("statIntensity").textContent = intensity.toFixed(1);
+  document.getElementById("statEnergy").textContent = energy.toFixed(1);
+
+  let feedback = "Logg noen økter, så får du bedre vurdering.";
+  if (count >= 3) {
+    if (intensity > 7 && energy < 5) {
+      feedback = "Du trener ganske hardt samtidig som dagsformen er lav. Smart trekk: legg inn roligere økt eller hvile.";
+    } else if (count >= 6 && minutes >= 180) {
+      feedback = "Dette ser solid ut. Fortsett med jevn rytme, men ikke gjør alle økter harde.";
+    } else {
+      feedback = "Du er i gang. Det viktigste nå er kontinuitet: korte økter, ofte nok.";
+    }
+  }
+  document.getElementById("coachFeedback").textContent = feedback;
+}
+
+function avg(arr) {
+  const clean = arr.map(Number).filter(n => !isNaN(n) && n > 0);
+  if (!clean.length) return 0;
+  return clean.reduce((a,b) => a+b, 0) / clean.length;
+}
+
+function deleteLast() {
+  const log = getLog();
+  if (!log.length) {
+    alert("Loggen er tom.");
+    return;
+  }
+  if (confirm("Slette siste økt?")) {
+    log.pop();
+    setLog(log);
+    refresh();
+  }
+}
+
+function escapeHtml(str) {
+  return str.replace(/[&<>"']/g, m => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+  }[m]));
+}
+
+function refresh() {
+  renderToday();
+  renderRecent();
+  renderStats();
+}
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("service-worker.js");
+}
+
+renderToday();
+newMotivation();
+refresh();
+</script>
+</body>
+</html>
